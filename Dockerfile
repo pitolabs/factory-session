@@ -18,10 +18,12 @@ COPY --chmod=755 bin/session-postgres.sh /usr/local/bin/session-postgres
 # Playwright's Chromium with the system libraries it needs, in a folder dev owns. PLAYWRIGHT_VERSION is the
 # playwright-core the sessions' repositories pin (a Playwright release launches only its own browser revision), so
 # Renovate does not manage it. A repository on another version installs its revision into the same folder itself:
-# `bunx playwright-core install chromium`.
+# `bunx playwright-core install chromium`. playwright-core stays installed (npm -g): an install deletes the browsers of
+# that folder no installed playwright-core uses, so without it the first other version would delete this revision.
 ARG PLAYWRIGHT_VERSION=1.65.2
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
-RUN npx -y "playwright-core@$PLAYWRIGHT_VERSION" install --with-deps chromium \
+RUN npm install -g "playwright-core@$PLAYWRIGHT_VERSION" \
+    && playwright-core install --with-deps chromium \
     && chown -R 1000:1000 /opt/ms-playwright \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 COPY --from=oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 /usr/local/bin/bun /usr/local/bin/bun
