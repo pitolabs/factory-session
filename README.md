@@ -17,7 +17,8 @@ needs.
 
 - 🟢 **Runtimes and their tools**: Node 26 (`node`, `npx`), Bun (`bun`, `bunx`) and [mise](https://mise.jdx.dev),
   which installs whatever a repository's `mise.toml` pins.
-- 🧰 **The usual CLI tools**: `git`, `gh`, `ripgrep`, `fd`, `jq`, `curl`, `unzip`, `xz`, `python3`, `ssh`.
+- 🧰 **The usual CLI tools**: `git`, the pinned GitHub CLI (`gh`), `ripgrep`, `fd`, `jq`, `curl`, `unzip`, `xz`,
+  `python3`, `ssh`, `procps` (`ps`, `pgrep`, `pkill`, `top`, `free`) and GNU `time`.
 - 🌐 **A browser for UI tests**: Playwright's Chromium with its system libraries, at `PLAYWRIGHT_BROWSERS_PATH`
   (`/opt/ms-playwright`), owned by the session's user.
 - 🐘 **PostgreSQL 15 on demand**: `export DATABASE_URL=$(session-postgres)` starts a throwaway server in `/tmp` and

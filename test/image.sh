@@ -9,11 +9,16 @@ test "$(run id -u)" = 1000
 test "$(run pwd)" = /workspace
 # shellcheck disable=SC2016 # the container's shell expands these
 run sh -euc '
-  for tool in git gh rg fd jq curl unzip xz python3 ssh node npx bun bunx mise cloudflared psql session-postgres; do
+  for tool in git gh rg fd jq curl unzip xz python3 ssh ps pgrep pkill top free time node npx bun bunx mise cloudflared psql session-postgres; do
     command -v "$tool" >/dev/null || { echo "missing: $tool" >&2; exit 1; }
   done
   git --version && gh --version && rg --version && fd --version && jq --version && xz --version && python3 --version \
     && node --version && bun --version && mise --version && cloudflared --version
+  gh pr view --help | grep -q closingIssuesReferences
+  gh pr view --help | grep -q autoMergeRequest
+  gh repo view --help | grep -q visibility
+  /usr/bin/time -f %x -o /tmp/status ps -p "$$" -o pid= | grep -qw "$$"
+  test "$(cat /tmp/status)" = 0
   touch /workspace/.probe
   test "$(readlink "$HOME/.config/opencode/skills")" = /opt/builder-skills/current
   url=$(session-postgres) && test "$(session-postgres)" = "$url"

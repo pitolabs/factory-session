@@ -11,10 +11,23 @@ RUN mkdir -p /etc/postgresql-common/createcluster.d \
     && echo 'create_main_cluster = false' > /etc/postgresql-common/createcluster.d/no-main-cluster.conf \
     && apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates curl jq ripgrep fd-find unzip xz-utils python3 \
-      openssh-client gh postgresql-15 \
+      openssh-client procps time postgresql-15 \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
 COPY --chmod=755 bin/session-postgres.sh /usr/local/bin/session-postgres
+# Bookworm's gh predates the retirement of Projects (classic) and cannot edit pull requests on GitHub.com.
+ARG GH_VERSION=2.108.0
+ARG TARGETARCH
+RUN case "$TARGETARCH" in \
+      amd64) sha=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e ;; \
+      arm64) sha=46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02 ;; \
+      *) exit 1 ;; \
+    esac \
+    && archive="gh_${GH_VERSION}_linux_${TARGETARCH}" \
+    && curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/${archive}.tar.gz" -o /tmp/gh.tar.gz \
+    && echo "$sha  /tmp/gh.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/gh.tar.gz -C /usr/local/bin --strip-components=2 "$archive/bin/gh" \
+    && rm /tmp/gh.tar.gz
 # Playwright's Chromium with the system libraries it needs, in a folder dev owns. PLAYWRIGHT_VERSION is the
 # playwright-core the sessions' repositories pin (a Playwright release launches only its own browser revision), so
 # Renovate does not manage it. A repository on another version installs its revision into the same folder itself:
