@@ -35,6 +35,7 @@ RUN case "$TARGETARCH" in \
 # that folder no installed playwright-core uses, so without it the first other version would delete this revision.
 ARG PLAYWRIGHT_VERSION=1.65.2
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+# docker-layers: ok, playwright-core creates /opt/ms-playwright in this RUN
 RUN npm install -g "playwright-core@$PLAYWRIGHT_VERSION" \
     && playwright-core install --with-deps chromium \
     && chown -R 1000:1000 /opt/ms-playwright \
